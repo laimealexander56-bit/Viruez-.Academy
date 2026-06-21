@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Viruez Academy</title>
+<style>
+  :root{
+    --cream:#FBF3E3;
+    --ink:#21314D;
+    --coral:#FF6B5B;
+    --teal:#2EC4B6;
+    --sun:#FFC857;
+    --grass:#3DA35D;
+    --paper:#FFFFFF;
+    --line:#E4D9C2;
+    --shadow: 0 6px 0 rgba(33,49,77,0.15);
+  }
+  *{box-sizing:border-box;}
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001s !important; transition-duration:0.001s !important;}
+  }
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle, var(--line) 1.4px, transparent 1.4px) 0 0/22px 22px,
+      var(--cream);
+    color:var(--ink);
+    font-family: ui-rounded, "Segoe UI Rounded", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    min-height:100vh;
+  }
+  h1,h2,h3{font-weight:800; letter-spacing:-0.02em; margin:0;}
+  button{font-family:inherit; cursor:pointer;}
+  button:focus-visible, [tabindex]:focus-visible{outline:3px solid var(--ink); outline-offset:2px;}
+  #app{max-width:720px; margin:0 auto; padding:14px 16px 60px;}
+
+  /* ---------- Top bar ---------- */
+  .topbar{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;}
+  .brand{display:flex; align-items:center; gap:8px;}
+  .brand .stamp{
+    width:40px;height:40px;border-radius:50%;background:var(--coral);
+    display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;
+    box-shadow:var(--shadow);
+  }
+  .brand h1{font-size:19px;}
+  .brand p{margin:0;font-size:11px;color:#6b7690;font-weight:600;}
+  .starchip{
+    background:var(--paper); border:2px solid var(--ink); border-radius:999px;
+    padding:6px 12px; font-weight:800; font-size:14px; display:flex; gap:6px; align-items:center;
+    box-shadow:var(--shadow);
+  }
+  .backbtn{
+    background:var(--paper); border:2px solid var(--ink); border-radius:12px;
+    padding:8px 12px; font-weight:800; box-shadow:var(--shadow); font-size:14px;
+  }
+  .backbtn:active{transform:translateY(3px); box-shadow:none;}
+
+  /* ---------- Home / map ---------- */
+  .hero{text-align:center; margin:6px 0 20px;}
+  .hero h2{font-size:24px;}
+  .hero p{margin:6px 0 0; color:#5b6580; font-size:14px; font-weight:600;}
+  .map{position:relative; padding:10px 0 10px;}
+  .pathline{position:absolute; left:50%; top:0; bottom:0; width:6px; transform:translateX(-50%);
+    background-image: linear-gradient(var(--ink) 60%, transparent 0%);
+    background-position: top; background-size: 6px 18px; background-repeat: repeat-y;
+    opacity:0.25; border-radius:3px;}
+  .worldnode{position:relative; display:flex; align-items:center; gap:16px; margin:0 0 26px;}
+  .worldnode:nth-child(even){flex-direction:row-reverse; text-align:right;}
+  .nodebtn{
+    width:84px;height:84px;border-radius:50%; flex:none; position:relative;
+    border:4px solid var(--ink); font-size:34px; display:flex;align-items:center;justify-content:center;
+    box-shadow:var(--shadow); background:var(--paper);
+  }
+  .nodebtn.unlocked{background:var(--world-color); }
+  .nodebtn.locked{background:#E9E3D4; color:#a39c89; filter:grayscale(1); opacity:0.8;}
+  .nodebtn:active.unlocked{transform:translateY(3px); box-shadow:none;}
+  .nodecard{flex:1; background:var(--paper); border:2px solid var(--ink); border-radius:16px; padding:10px 14px; box-shadow:var(--shadow);}
+  .nodecard h3{font-size:15px;}
+  .nodecard .progress{font-size:12px; font-weight:700; color:#6b7690; margin-top:4px;}
+  .lockmsg{font-size:11px; color:#a36a3a; font-weight:700; margin-top:4px;}
+
+  /* ---------- Repaso inteligente / método ---------- */
+  .reviewcard{
+    display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    background:var(--ink); color:#fff; border-radius:18px; padding:14px 16px; margin-bottom:10px;
+    box-shadow:var(--shadow);
+  }
+  .reviewleft{display:flex; align-items:center; gap:10px;}
+  .reviewicon{font-size:28px;}
+  .reviewcard h3{font-size:15px; color:#fff;}
+  .reviewcard p{margin:2px 0 0; font-size:12px; font-weight:600; color:#cdd3e3;}
+  .reviewright{display:flex; align-items:center; gap:10px;}
+  .streak{font-weight:800; font-size:14px;}
+  .reviewbtn{background:var(--sun); border:none; border-radius:10px; padding:10px 16px; font-weight:800; font-size:13px; color:var(--ink); box-shadow:0 4px 0 rgba(0,0,0,0.3);}
+  .reviewbtn:active{transform:translateY(3px); box-shadow:none;}
+  .reviewbtn[disabled]{opacity:0.4; cursor:not-allowed;}
+  .infobtn{
+    display:block; width:100%; background:transparent; border:2px dashed var(--ink); border-radius:12px;
+    padding:8px; font-weight:700; font-size:12px; color:var(--ink); margin-bottom:18px; opacity:0.75;
+  }
+  .mixedbtn{
+    margin-top:10px; background:#fff; border:2px solid var(--ink); border-radius:10px; padding:8px 12px;
+    font-weight:800; font-size:12.5px; box-shadow:0 4px 0 rgba(33,49,77,0.15);
+  }
+  .mixedbtn:active{transform:translateY(3px); box-shadow:none;}
+
+  /* ---------- Pomodoro ---------- */
+  .pomocard{
+    display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    background:var(--coral); color:#fff; border:3px solid var(--ink); border-radius:18px; padding:14px 16px; margin-bottom:18px;
+    box-shadow:var(--shadow);
+  }
+  .pomocard h3{font-size:15px; color:#fff;}
+  .pomocard p{margin:2px 0 0; font-size:12px; font-weight:600; color:#fff0ee;}
+  .pomobtn{background:var(--ink); color:#fff; border:none; border-radius:10px; padding:10px 16px; font-weight:800; font-size:13px; box-shadow:0 4px 0 rgba(0,0,0,0.3);}
+  .pomobtn:active{transform:translateY(3px); box-shadow:none;}
+  .durationrow{display:flex; gap:10px; justify-content:center; margin:14px 0;}
+  .durbtn{flex:1; padding:14px 6px; border-radius:12px; border:2px solid var(--ink); background:#fff; font-weight:800; box-shadow:0 4px 0 rgba(33,49,77,0.15);}
+  .durbtn:active{transform:translateY(3px); box-shadow:none;}
+  .pomotimerwrap{text-align:center; margin-bottom:10px;}
+  #pomotimer{font-size:40px; font-weight:800; letter-spacing:1px;}
+  .pomolabel{font-size:12px; font-weight:700; color:#6b7690;}
+  .breakwrap{text-align:center; padding:30px 10px;}
+  .breakwrap .bigicon{font-size:54px;}
+  #breaktimer{font-size:46px; font-weight:800; margin:14px 0;}
+
+  /* ---------- Enséñale a Leo ---------- */
+  .teachcard{background:var(--paper); border:3px solid var(--ink); border-radius:18px; padding:18px; box-shadow:var(--shadow); text-align:center;}
+  .leoicon{font-size:48px;}
+  .teachword{font-size:16px; font-weight:700; margin:6px 0 2px;}
+  .teachhint{font-size:12.5px; color:#6b7690; font-weight:600; margin-bottom:10px;}
+  .teachcard textarea{width:100%; border:2px solid var(--ink); border-radius:12px; padding:10px; font-family:inherit; font-size:14px; resize:vertical;}
+  .leobubble{margin-top:12px; background:var(--sun); border:2px solid var(--ink); border-radius:14px; padding:12px; text-align:left; font-weight:600; font-size:13.5px;}
+  .leobubble-err{background:#FBE5E0;}
+
+  /* ---------- World screen ---------- */
+  .worldbanner{
+    background:var(--world-color); border:3px solid var(--ink); border-radius:18px;
+    padding:16px 18px; color:#1c2238; margin-bottom:16px; box-shadow:var(--shadow);
+  }
+  .worldbanner h2{font-size:20px;}
+  .worldbanner p{margin:4px 0 0; font-weight:700; font-size:13px; opacity:0.85;}
+  .blockcard{
+    background:var(--paper); border:2px solid var(--ink); border-radius:16px;
+    padding:14px; margin-bottom:14px; box-shadow:var(--shadow); position:relative;
+  }
+  .blockcard.locked{opacity:0.55;}
+  .blockhead{display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
+  .blockhead h3{font-size:16px;}
+  .blockhead .weeks{font-size:11px; color:#6b7690; font-weight:700;}
+  .blockstars{font-size:14px; font-weight:800; white-space:nowrap;}
+  .gamerow{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;}
+  .gamebtn{
+    flex:1; min-width:96px; border:2px solid var(--ink); border-radius:12px; padding:10px 6px;
+    background:#fff; font-weight:800; font-size:12.5px; text-align:center; box-shadow:0 4px 0 rgba(33,49,77,0.15);
+  }
+  .gamebtn:active{transform:translateY(3px); box-shadow:none;}
+  .gamebtn .ic{font-size:20px; display:block; margin-bottom:2px;}
+  .gamebtn[disabled]{opacity:0.4; cursor:not-allowed;}
+  .locklabel{position:absolute; top:10px; right:14px; font-size:18px;}
+
+  /* ---------- Game shell ---------- */
+  .gameheader{margin-bottom:14px;}
+  .gameheader h2{font-size:18px;}
+  .bar{height:10px; background:#fff; border:2px solid var(--ink); border-radius:999px; overflow:hidden; margin-top:8px;}
+  .bar > div{height:100%; background:var(--teal);}
+
+  /* Flashcards */
+  .flashwrap{display:flex; flex-direction:column; align-items:center; gap:16px;}
+  .flashcounter{font-weight:800; font-size:13px; color:#6b7690;}
+  .flashcard{
+    width:100%; max-width:340px; height:290px; perspective:1200px;
+  }
+  .flashinner{position:relative; width:100%; height:100%; transition:transform .5s; transform-style:preserve-3d;}
+  .flashcard.flipped .flashinner{transform:rotateY(180deg);}
+  .flashface{
+    position:absolute; inset:0; backface-visibility:hidden; border:3px solid var(--ink); border-radius:20px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; padding:18px; text-align:center;
+    box-shadow:var(--shadow);
+  }
+  .flashfront{background:var(--paper);}
+  .flashback{background:var(--sun); transform:rotateY(180deg);}
+  .flashfront .en{font-size:28px; font-weight:800;}
+  .flashfront .hint{margin-top:10px; font-size:12px; color:#8a93ab; font-weight:700;}
+  .flashback .es{font-size:24px; font-weight:800;}
+  .flashback .ex{margin-top:10px; font-size:13px; font-weight:600; font-style:italic;}
+  .mnemobox{margin-top:10px; font-size:11.5px; font-weight:600; background:rgba(33,49,77,0.08); border-radius:10px; padding:8px 10px; max-width:280px;}
+  .mnemobox.mnemo-own{position:relative; padding-right:28px;}
+  .mnemoedit{position:absolute; top:4px; right:6px; background:none; border:none; font-size:13px; padding:2px;}
+  .mnemobox.mnemo-empty input{width:100%; border:1px solid var(--ink); border-radius:8px; padding:6px 8px; font-size:12px; margin-bottom:6px; font-family:inherit;}
+  .mnemobox.mnemo-empty button{width:100%; background:var(--ink); color:#fff; border:none; border-radius:8px; padding:6px; font-weight:800; font-size:11.5px;}
+
+  /* Speaker button */
+  .speakbtn{background:var(--ink); color:#fff; border:none; border-radius:50%; width:34px; height:34px; font-size:15px; margin-top:6px; box-shadow:0 3px 0 rgba(0,0,0,0.3);}
+  .speakbtn:active{transform:translateY(2px); box-shadow:none;}
+
+  /* Modo Escribir */
+  .writecard{background:var(--paper); border:3px solid var(--ink); border-radius:18px; padding:20px; box-shadow:var(--shadow); text-align:center;}
+  .writecard .w-es{font-size:24px; font-weight:800; margin:6px 0;}
+  .writecard .w-ex{font-size:13px; font-weight:600; font-style:italic; color:#6b7690; margin-bottom:14px;}
+  .writecard input{width:100%; border:2px solid var(--ink); border-radius:12px; padding:12px; font-size:18px; text-align:center; font-family:inherit;}
+  .writecard input.correct{background:#DFF3E6; border-color:var(--grass);}
+  .writecard input.wrong{background:#FBE5E0; border-color:var(--coral);}
+  .writefeedback{margin-top:10px; font-weight:800; font-size:14px;}
+  .writefeedback.ok{color:var(--grass);}
+  .writefeedback.bad{color:var(--coral);}
+  .flashbtns{display:flex; gap:10px; width:100%; max-width:340px;}
+  .flashbtns button{flex:1; padding:12px; border-radius:12px; border:2px solid var(--ink); font-weight:800; box-shadow:0 4px 0 rgba(33,49,77,0.15);}
+  .flashbtns button:active{transform:translateY(3px); box-shadow:none;}
+  .btn-know{background:var(--grass); color:#fff;}
+  .btn-learn{background:var(--coral); color:#fff;}
+
+  .ratebtns{display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%; max-width:340px;}
+  .ratebtn{padding:12px 6px; border-radius:12px; border:2px solid var(--ink); font-weight:800; font-size:12.5px; box-shadow:0 4px 0 rgba(33,49,77,0.15); color:#fff;}
+  .ratebtn:active{transform:translateY(3px); box-shadow:none;}
+  .rate-again{background:#D64545;}
+  .rate-hard{background:#E08A2E;}
+  .rate-good{background:var(--teal);}
+  .rate-easy{background:var(--grass);}
+
+  /* Memory match */
+  .memgrid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:8px;}
+  .memcard{
+    aspect-ratio:1/1; border:2px solid var(--ink); border-radius:10px; background:var(--teal);
+    display:flex; align-items:center; justify-content:center; text-align:center; padding:4px;
+    font-weight:800; font-size:11.5px; color:#fff; box-shadow:0 3px 0 rgba(33,49,77,0.15);
+  }
+  .memcard.faceup{background:#fff; color:var(--ink);}
+  .memcard.matched{background:var(--sun); color:var(--ink); opacity:0.9;}
+  .memstats{display:flex; gap:14px; font-weight:800; font-size:13px; margin-top:10px;}
+
+  /* Quiz */
+  .quizcard{background:var(--paper); border:3px solid var(--ink); border-radius:18px; padding:20px; box-shadow:var(--shadow); text-align:center;}
+  .quizcard .q-en{font-size:26px; font-weight:800; margin-bottom:4px;}
+  .quizcard .q-sub{font-size:12px; color:#8a93ab; font-weight:700; margin-bottom:14px;}
+  .options{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px;}
+  .optbtn{padding:14px 8px; border:2px solid var(--ink); border-radius:12px; background:#fff; font-weight:800; font-size:14px; box-shadow:0 4px 0 rgba(33,49,77,0.15);}
+  .optbtn:active{transform:translateY(3px); box-shadow:none;}
+  .optbtn.correct{background:var(--grass); color:#fff;}
+  .optbtn.wrong{background:var(--coral); color:#fff;}
+
+  /* Result modal */
+  .overlay{position:fixed; inset:0; background:rgba(33,49,77,0.55); display:flex; align-items:center; justify-content:center; padding:20px; z-index:50;}
+  .resultcard{background:var(--paper); border:3px solid var(--ink); border-radius:22px; padding:28px 22px; text-align:center; max-width:320px; box-shadow:var(--shadow);}
+  .resultcard .stars{font-size:38px; margin:10px 0;}
+  .resultcard h2{font-size:20px;}
+  .resultcard p{font-weight:700; color:#5b6580; font-size:14px;}
+  .resultbtn{margin-top:14px; background:var(--ink); color:#fff; border:none; border-radius:12px; padding:12px 20px; font-weight:800; font-size:14px; box-shadow:0 4px 0 rgba(0,0,0,0.25);}
+  .resultbtn:active{transform:translateY(3px); box-shadow:none;}
+
+  .empty{text-align:center; color:#8a93ab; font-weight:700; padding:30px 10px;}
+  .footnote{text-align:center; font-size:11px; color:#a39c89; font-weight:700; margin-top:24px;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ============== DATA ============== */
+const WORLDS = [
+  { id:'c1', name:'Despegue', subtitle:'Curso 1 · A1-A2', icon:'🌱', color:'#3DA35D', need:0,
+    blocks:[
+      { id:'c1b1', title:'Información Personal', weeks:'Semanas 1-2', words:[
+        ['name','nombre','My name is Alex.','NAME suena "neim": imagina un NAIPE con tu nombre escrito.'],
+        ['age','edad','I am 12 years old.','AGE suena "eich": como decir "¡ey! ¿qué EDAD tienes?".'],
+        ['city','ciudad','I live in this city.','CITY suena "siti": como un tren "siti-siti" recorriendo la CIUDAD.'],
+        ['country','país','My country is Bolivia.','COUNTRY suena "cantri": imagina cantar el himno de tu PAÍS.'],
+        ['live','vivir','I live in Cochabamba.','LIVE suena "liv": vives LIBRE en tu casa.'],
+        ['work','trabajar','My mom works in an office.','WORK suena "uork": como "huerco" trabajando en el huerto.'],
+        ['study','estudiar','I study English.','STUDY suena "stadi": como un "estadio" lleno de libros para ESTUDIAR.'],
+        ['student','estudiante','I am a student.','STUDENT se parece mucho a "estudiante", ¡casi gemelas!'],
+        ['family','familia','My family is important.','FAMILY se parece a "familia", solo cambia la "y" final.'],
+        ['father','padre','My father works a lot.','FATHER suena "fáder": tu PADRE con capa, como Darth Vader.'],
+        ['mother','madre','My mother is kind.','MOTHER suena "mader": como "madera" que construye el hogar.'],
+        ['brother','hermano','I have one brother.','BROTHER suena "bróder": forma cool de decir HERMANO.'],
+        ['sister','hermana','I have one sister.','SISTER se parece a "hermana" en varios idiomas latinos.'],
+        ['parents','padres','My parents are here.','PARENTS suena "perents": tus PADRES dan un premio (prize).'],
+        ['address','dirección','This is my address.','ADDRESS suena "adres": un vestido (a dress) vive en tu DIRECCIÓN.'],
+        ['phone','teléfono','My phone is new.','PHONE suena "foun": el sonido corto del TELÉFONO sonando.'],
+        ['email','correo','My email is simple.','EMAIL se lee "i-meil": el CORREO electrónico.']
+      ]},
+      { id:'c1b2', title:'Rutina Diaria', weeks:'Semanas 3-4', words:[
+        ['wake up','despertarse','I wake up early.','WAKE UP suena "weik ap": "¡ueí, arriba!" para DESPERTARTE.'],
+        ['get up','levantarse','I get up at six.','GET UP suena "guet ap": como un cohete para LEVANTARTE.'],
+        ['shower','ducha','I take a shower.','SHOWER suena "cháuer": el agua cayendo en la DUCHA.'],
+        ['breakfast','desayuno','I eat breakfast.','BREAKFAST = BREAK (romper) + FAST (ayuno): rompes el ayuno con el DESAYUNO.'],
+        ['lunch','almuerzo','Lunch is at noon.','LUNCH suena "lanch": lanzas la comida del ALMUERZO a la boca.'],
+        ['dinner','cena','Dinner is at night.','DINNER suena "díner": un restaurante "diner" donde comes la CENA.'],
+        ['morning','mañana','Good morning!','MORNING suena "mórning": "more ring" del despertador en la MAÑANA.'],
+        ['afternoon','tarde','Good afternoon.','AFTERNOON = AFTER (después) + NOON (mediodía): la TARDE.'],
+        ['night','noche','Good night.','NIGHT suena "nait": oscuro como la NOCHE.'],
+        ['rest','descansar','I rest on weekends.','REST suena "rest": el "resto" del día para DESCANSAR.'],
+        ['sleep','dormir','I sleep well.','SLEEP suena "slip": te resbalas (slip) hacia el sueño.'],
+        ['start','empezar','Classes start today.','START suena "estart": un carro arrancando para EMPEZAR.'],
+        ['finish','terminar','I finish at six.','FINISH suena "fínish": la línea de meta cuando algo TERMINA.'],
+        ['early','temprano','I wake up early.','EARLY suena "érli": un pajarito que canta TEMPRANO.'],
+        ['late','tarde','I arrive late.','LATE suena "leit": llegar lento (late) a la meta.'],
+        ['busy','ocupado','I am busy today.','BUSY suena "bisi": una abeja (bee) bien OCUPADA.'],
+        ['tired','cansado','I am tired.','TIRED suena "táierd": una llanta (tire) CANSADA y desinflada.']
+      ]},
+      { id:'c1b3', title:'Comida y Bebidas', weeks:'Semanas 5-6', words:[
+        ['food','comida','I like this food.'],['water','agua','I drink water.'],
+        ['coffee','café','I drink coffee.'],['tea','té','Tea is hot.'],
+        ['chicken','pollo','I eat chicken.'],['meat','carne','Meat is good.'],
+        ['rice','arroz','Rice is common.'],['soup','sopa','Soup is hot.'],
+        ['vegetables','verduras','I like vegetables.'],['fruit','fruta','Fruit is healthy.'],
+        ['restaurant','restaurante','The restaurant is open.'],['menu','menú','This is the menu.'],
+        ['order','pedir','I order food.'],['hungry','hambriento','I am hungry.'],
+        ['thirsty','sediento','I am thirsty.'],['delicious','delicioso','The food is delicious.'],
+        ['cheap','barato','It is cheap.'],['expensive','caro','It is expensive.']
+      ]},
+      { id:'c1b4', title:'Lugares y Direcciones', weeks:'Semanas 7-8', words:[
+        ['city','ciudad','The city is big.'],['street','calle','This street is long.'],
+        ['park','parque','I go to the park.'],['store','tienda','The store is open.'],
+        ['school','escuela','My school is near.'],['hospital','hospital','The hospital is here.'],
+        ['bank','banco','The bank is closed.'],['near','cerca','It is near my house.'],
+        ['far','lejos','It is far away.'],['left','izquierda','Turn left.'],
+        ['right','derecha','Turn right.'],['straight','recto','Go straight.'],
+        ['open','abierto','The store is open.'],['closed','cerrado','The bank is closed.'],
+        ['bus','bus','I take the bus.'],['taxi','taxi','I take a taxi.'],
+        ['walk','caminar','I walk home.']
+      ]},
+      { id:'c1b5', title:'Experiencias y Planes', weeks:'Semanas 9-12', words:[
+        ['travel','viajar','I want to travel.'],['trip','viaje','The trip was nice.'],
+        ['hotel','hotel','The hotel is good.'],['visit','visitar','I visit my family.'],
+        ['yesterday','ayer','Yesterday was good.'],['future','futuro','In the future.'],
+        ['plan','plan','I have a plan.'],['tomorrow','mañana','Tomorrow is Friday.'],
+        ['want','querer','I want a bike.'],['need','necesitar','I need help.'],
+        ['learn','aprender','I learn English.'],['improve','mejorar','I improve every day.'],
+        ['goal','meta','My goal is clear.'],['opportunity','oportunidad','English is an opportunity.'],
+        ['confidence','confianza','I speak with confidence.'],['experience','experiencia','It was a good experience.'],
+        ['practice','practicar','I practice every week.']
+      ]}
+    ]
+  },
+  { id:'c2', name:'Aguas Profundas', subtitle:'Curso 2 · B1', icon:'🌊', color:'#2EC4B6', need:5,
+    blocks:[
+      { id:'c2b1', title:'Opiniones y Puntos de Vista', weeks:'Semanas 13-14', words:[
+        ['opinion','opinión','In my opinion, this is good.'],['think','pensar','I think it is important.'],
+        ['believe','creer','I believe you.'],['agree','estar de acuerdo','I agree with you.'],
+        ['disagree','no estar de acuerdo','I disagree with that idea.'],['point of view','punto de vista','From my point of view...'],
+        ['idea','idea','That is a great idea.'],['reason','razón','I have a reason.'],
+        ['important','importante','This is important.'],['true','verdadero','That is true.']
+      ]},
+      { id:'c2b2', title:'Experiencias y Lecciones', weeks:'Semanas 15-16', words:[
+        ['moment','momento','That moment was special.'],['situation','situación','It was a difficult situation.'],
+        ['problem','problema','We had a problem.'],['solution','solución','We found a solution.'],
+        ['realize','darse cuenta','I realized the truth.'],['decide','decidir','I decided to go.'],
+        ['try','intentar','I tried my best.'],['succeed','tener éxito','They succeeded.'],
+        ['fail','fallar','I failed once.'],['mistake','error','Everyone makes mistakes.'],
+        ['lesson','lección','I learned a lesson.'],['memory','recuerdo','It is a good memory.']
+      ]},
+      { id:'c2b3', title:'Trabajo y Estudios', weeks:'Semanas 17-20', words:[
+        ['colleague','compañero/a','My colleague helps me.'],['boss','jefe','My boss is strict.'],
+        ['meeting','reunión','We have a meeting.'],['deadline','fecha límite','The deadline is close.'],
+        ['project','proyecto','This project is big.'],['responsibility','responsabilidad','It is my responsibility.'],
+        ['task','tarea','I finished the task.'],['schedule','horario','My schedule is full.'],
+        ['subject','materia','This subject is hard.'],['exam','examen','The exam is tomorrow.'],
+        ['result','resultado','The result is good.'],['skill','habilidad','Communication is a skill.'],
+        ['effort','esfuerzo','It takes effort.'],['career','carrera','My career matters.'],
+        ['progress','progreso','I see progress.']
+      ]},
+      { id:'c2b4', title:'Problemas y Decisiones', weeks:'Semanas 21-24', words:[
+        ['issue','problema','We have an issue.'],['challenge','desafío','This is a challenge.'],
+        ['option','opción','We have options.'],['choose','elegir','Choose carefully.'],
+        ['decide','decidir','I decided yesterday.'],['risk','riesgo','There is a risk.'],
+        ['consequence','consecuencia','There are consequences.'],['result','resultado','The result was bad.']
+      ]},
+      { id:'c2b5', title:'Hábitos y Relaciones', weeks:'Semanas 25-28', words:[
+        ['habit','hábito','Good habits help.'],['lifestyle','estilo de vida','Healthy lifestyle matters.'],
+        ['balance','equilibrio','Work-life balance is key.'],['stress','estrés','Stress affects health.'],
+        ['relax','relajarse','I relax on weekends.'],['worry','preocuparse','Do not worry.'],
+        ['get along','llevarse bien','We get along well.'],['argue','discutir','They argue sometimes.'],
+        ['forgive','perdonar','I forgive mistakes.'],['grow','crecer','We grow together.']
+      ]}
+    ]
+  },
+  { id:'c3', name:'Mar Abierto', subtitle:'Curso 3 · B1-B2', icon:'🎤', color:'#FFC857', need:9,
+    blocks:[
+      { id:'c3b1', title:'Fluidez y Conversación Diaria', weeks:'Semanas 29-30', words:[
+        ['conversation','conversación','We had a good conversation.'],['topic','tema','This topic is interesting.'],
+        ['opinion','opinión','What is your opinion?'],['point of view','punto de vista','From my point of view…'],
+        ['agree','estar de acuerdo','I agree with you.'],['disagree','no estar de acuerdo','I respectfully disagree.'],
+        ['discuss','discutir','We should discuss this.'],['explain','explicar','Can you explain that?'],
+        ['clarify','aclarar','Let me clarify.'],['mention','mencionar','You mentioned a good point.']
+      ]},
+      { id:'c3b2', title:'Ventajas, Problemas y Soluciones', weeks:'Semanas 31-34', words:[
+        ['advantage','ventaja','It is an advantage.'],['disadvantage','desventaja','It is a disadvantage.'],
+        ['improve','mejorar','Improve the system.'],['fix','arreglar','Fix the problem.'],
+        ['handle','manejar','Handle the situation.'],['deal with','lidiar con','Deal with issues.'],
+        ['work out','resultar','It worked out well.'],['fail','fallar','The plan failed.'],
+        ['succeed','tener éxito','We succeeded.'],['adjust','ajustar','Adjust the plan.'],
+        ['evaluate','evaluar','Evaluate the result.'],['recommend','recomendar','I recommend this.']
+      ]}
+    ]
+  },
+  { id:'c4', name:'Modo Pro', subtitle:'Curso 4 · B2-C1', icon:'🚀', color:'#FF6B5B', need:11,
+    blocks:[
+      { id:'c4b1', title:'Networking y Presentaciones', weeks:'Semanas 41-42', words:[
+        ['background','trayectoria','Let me share my background.'],['experience','experiencia','I have experience in sales.'],
+        ['expertise','especialidad','My expertise is finance.'],['role','rol','My role is project manager.'],
+        ['industry','industria','I work in the tech industry.'],['opportunity','oportunidad','This is a great opportunity.'],
+        ['connect','conectar','I want to connect with you.'],['profile','perfil','My professional profile.'],
+        ['introduce','presentar','Let me introduce myself.'],['highlight','destacar','I want to highlight this point.'],
+        ['objective','objetivo','Our objective is growth.'],['value','valor','We add value to clients.'],
+        ['strengths','fortalezas','Our strengths are clear.'],['achieve','lograr','We want to achieve results.'],
+        ['contribute','contribuir','I can contribute to the team.'],['potential','potencial','There is strong potential.']
+      ]},
+      { id:'c4b2', title:'Reuniones y Trabajo en Equipo', weeks:'Semanas 43-44', words:[
+        ['meeting','reunión','We have a meeting today.'],['agenda','agenda','Please review the agenda.'],
+        ['discuss','discutir','We need to discuss this.'],['agree','estar de acuerdo','I agree with the proposal.'],
+        ['disagree','no estar de acuerdo','I respectfully disagree.'],['team','equipo','Our team works well.'],
+        ['collaborate','colaborar','We collaborate every day.'],['decision','decisión','We made a decision.'],
+        ['proposal','propuesta','I have a proposal.'],['feedback','retroalimentación','Thanks for your feedback.']
+      ]}
+    ]
+  }
+];
+
+/* ============== STATE & STORAGE ============== */
+let progress = {}; // { blockId: { match: 0-3, quiz: 0-3 } }
+let storageReady = false;
+
+function blockProg(id){ const d = progress[id]||{}; return {match:d.match||0, quiz:d.quiz||0, write:d.write||0}; }
+function blockStars(id){ const p=blockProg(id); return Math.max(p.match,p.quiz,p.write); }
+function worldStars(w){ return w.blocks.reduce((s,b)=>s+blockStars(b.id),0); }
+function totalStars(){ return WORLDS.reduce((s,w)=>s+worldStars(w),0); }
+
+/* Almacenamiento universal: usa window.storage si está disponible (dentro de Claude),
+   y si no, usa localStorage del navegador (cuando la app corre en GitHub/Vercel). */
+async function storageGet(key){
+  try{
+    if(window.storage){ const r = await window.storage.get(key, false); return r ? r.value : null; }
+  }catch(e){}
+  try{ return localStorage.getItem('gga_'+key); }catch(e){ return null; }
+}
+async function storageSet(key, value){
+  try{
+    if(window.storage){ await window.storage.set(key, value, false); return; }
+  }catch(e){}
+  try{ localStorage.setItem('gga_'+key, value); }catch(e){}
+}
+
+async function loadProgress(){
+  try{ const v = await storageGet('gga-progress'); if(v) progress = JSON.parse(v); storageReady = true; }catch(e){ storageReady = false; }
+}
+async function saveProgress(){ await storageSet('gga-progress', JSON.stringify(progress)); }
+function setBlockResult(blockId, kind, stars){
+  const p = blockProg(blockId);
+  p[kind] = Math.max(p[kind], stars);
+  progress[blockId] = p;
+  saveProgress();
+}
+
+/* ---- Repetición espaciada (estilo Leitner, usado en investigación cognitiva) ---- */
+let srsData = {}; // { 'blockId::word': {box, due} }
+let meta = { streak:0, lastDate:null };
+const BOX_INTERVALS = [1,1,2,4,7,14,30]; // días de espera por caja (índice = caja)
+
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function wordKey(blockId, word){ return blockId+'::'+word[0]; }
+
+async function loadSrs(){ try{ const v = await storageGet('gga-srs'); if(v) srsData = JSON.parse(v); }catch(e){} }
+async function saveSrs(){ await storageSet('gga-srs', JSON.stringify(srsData)); }
+async function loadMeta(){ try{ const v = await storageGet('gga-meta'); if(v) meta = JSON.parse(v); }catch(e){} }
+async function saveMeta(){ await storageSet('gga-meta', JSON.stringify(meta)); }
+let mnemoData = {}; // { wordKey: 'texto del truco creado por el usuario' }
+async function loadMnemo(){ try{ const v = await storageGet('gga-mnemo'); if(v) mnemoData = JSON.parse(v); }catch(e){} }
+async function saveMnemoData(){ await storageSet('gga-mnemo', JSON.stringify(mnemoData)); }
+function slug(s){ return s.replace(/[^a-zA-Z0-9]/g,'_'); }
+function mnemoBlockHtml(key, builtIn){
+  if(builtIn){
+    return `<div class="mnemobox mnemo-builtin">💡 <b>Truco:</b> ${builtIn}</div>`;
+  }
+  const own = mnemoData[key];
+  if(own){
+    return `<div class="mnemobox mnemo-own">💡 <b>Tu truco:</b> ${own}
+      <button class="mnemoedit" onclick="event.stopPropagation(); editMnemo('${slug(key)}')">✏️</button>
+    </div>`;
+  }
+  return `<div class="mnemobox mnemo-empty" onclick="event.stopPropagation();">
+    <div style="font-size:11px; font-weight:700; margin-bottom:4px;">💡 Inventa tu truco para no olvidarla:</div>
+    <input type="text" id="mi-${slug(key)}" placeholder="Ej: me suena a..." maxlength="80">
+    <button onclick="saveMnemo('${key.replace(/'/g,"\\'")}','${slug(key)}')">Guardar</button>
+  </div>`;
+}
+function saveMnemo(key, slugId){
+  const input = document.getElementById('mi-'+slugId);
+  if(!input || !input.value.trim()) return;
+  mnemoData[key] = input.value.trim();
+  saveMnemoData();
+  render();
+}
+function editMnemo(slugId){
+  const key = Object.keys(mnemoData).find(k=>slug(k)===slugId);
+  if(!key) return;
+  delete mnemoData[key];
+  saveMnemoData();
+  render();
+}
+function isDue(key){ const rec = srsData[key]; if(!rec) return true; return rec.due <= todayStr(); }
+function rateWord(key, rating){
+  const rec = srsData[key] || {box:0, due: todayStr()};
+  let box = rec.box;
+  if(rating==='again') box = 1;
+  else if(rating==='hard') box = Math.max(1, box);
+  else if(rating==='good') box = Math.min(box+1, 6);
+  else if(rating==='easy') box = Math.min(box+2, 6);
+  const due = new Date(); due.setDate(due.getDate()+BOX_INTERVALS[box]);
+  srsData[key] = { box, due: due.toISOString().slice(0,10) };
+  saveSrs();
+}
+function touchStreak(){
+  const today = todayStr();
+  if(meta.lastDate === today) return;
+  const y = new Date(); y.setDate(y.getDate()-1);
+  const yesterday = y.toISOString().slice(0,10);
+  meta.streak = (meta.lastDate === yesterday) ? (meta.streak||0)+1 : 1;
+  meta.lastDate = today;
+  saveMeta();
+}
+function unlockedBlocks(){
+  let res = [];
+  WORLDS.forEach(w=>{
+    if(totalStars() >= w.need){
+      w.blocks.forEach((b,i)=>{
+        const prevDone = i===0 || blockStars(w.blocks[i-1].id) >= 1;
+        if(prevDone) res.push({world:w, block:b});
+      });
+    }
+  });
+  return res;
+}
+function dueWords(){
+  let list = [];
+  unlockedBlocks().forEach(({world,block})=>{
+    block.words.forEach(word=>{
+      const key = wordKey(block.id, word);
+      if(isDue(key)) list.push({world, block, word, key});
+    });
+  });
+  return shuffle(list);
+}
+
+/* ============== ROUTER STATE ============== */
+let view = { screen:'home' }; // home | world | block(implicit) | flash | match | quiz
+
+function go(v){ view = v; render(); window.scrollTo({top:0, behavior:'instant'}); }
+
+function findWorld(id){ return WORLDS.find(w=>w.id===id); }
+function findBlock(w,id){ return w.blocks.find(b=>b.id===id); }
+
+/* ============== RENDER ============== */
+function el(html){ const d=document.createElement('div'); d.innerHTML=html; return d.firstElementChild; }
+
+function topbarHtml(showBack, backFn, title){
+  return `
+  <div class="topbar">
+    ${showBack ? `<button class="backbtn" onclick="${backFn}">← Volver</button>` : `<div class="brand">
+        <div class="stamp">🦁</div>
+        <div><h1>Viruez Academy</h1><p>Aprende inglés jugando · by Alexander Viruez Laime</p></div>
+      </div>`}
+    <div class="starchip">⭐ ${totalStars()}</div>
+  </div>`;
+}
+
+function render(){
+  const app = document.getElementById('app');
+  if(view.screen === 'home') return renderHome(app);
+  if(view.screen === 'world') return renderWorld(app);
+  if(view.screen === 'flash') return renderFlash(app);
+  if(view.screen === 'match') return renderMatch(app);
+  if(view.screen === 'quiz') return renderQuiz(app);
+  if(view.screen === 'review') return renderReview(app);
+  if(view.screen === 'pomodoro') return renderPomodoro(app);
+  if(view.screen === 'break') return renderBreak(app);
+  if(view.screen === 'teach') return renderTeach(app);
+  if(view.screen === 'write') return renderWrite(app);
+}
+
+/* ---- HOME ---- */
+function renderHome(app){
+  const stars = totalStars();
+  let nodes = '';
+  WORLDS.forEach((w, idx)=>{
+    const unlocked = stars >= w.need;
+    const ws = worldStars(w);
+    const maxStars = w.blocks.length * 3;
+    nodes += `
+    <div class="worldnode">
+      <button class="nodebtn ${unlocked?'unlocked':'locked'}" style="--world-color:${w.color}"
+        onclick="${unlocked ? `go({screen:'world', worldId:'${w.id}'})` : ''}" ${unlocked?'':'disabled'}>
+        ${unlocked ? w.icon : '🔒'}
+      </button>
+      <div class="nodecard">
+        <h3>${w.name}</h3>
+        <div class="progress">${w.subtitle} · ${ws}/${maxStars} ⭐</div>
+        ${unlocked ? '' : `<div class="lockmsg">Consigue ${w.need} ⭐ para desbloquear</div>`}
+      </div>
+    </div>`;
+  });
+  const due = dueWords().length;
+  app.innerHTML = `
+    ${topbarHtml(false)}
+    <div class="hero">
+      <h2>Elige tu mundo 🌍</h2>
+      <p>Recorre el mapa, junta estrellas y desbloquea nuevas islas de inglés.</p>
+    </div>
+    <div class="reviewcard">
+      <div class="reviewleft">
+        <div class="reviewicon">📅</div>
+        <div>
+          <h3>Repaso Inteligente</h3>
+          <p>${due>0 ? due+' palabra(s) lista(s) para repasar hoy' : 'Ya repasaste todo por hoy 🎉'}</p>
+        </div>
+      </div>
+      <div class="reviewright">
+        <div class="streak">🔥 ${meta.streak||0}</div>
+        <button class="reviewbtn" ${due>0?'':'disabled'} onclick="startReview()">Repasar</button>
+      </div>
+    </div>
+    <button class="infobtn" onclick="showInfo()">ℹ️ ¿Cómo funciona este método de estudio?</button>
+    <div class="pomocard">
+      <div>
+        <h3>🍅 Sesión Pomodoro</h3>
+        <p>Estudia enfocado, sin distracciones, con un tiempo y un descanso.</p>
+      </div>
+      <button class="pomobtn" onclick="showDurationPicker()">Empezar</button>
+    </div>
+    <div class="pomocard" style="background:var(--teal);">
+      <div>
+        <h3>🦁 Enséñale a Leo</h3>
+        <p>Escribe tu propia oración y Leo te da un consejo al toque.</p>
+      </div>
+      <button class="pomobtn" onclick="startTeach()">Jugar</button>
+    </div>
+    <div class="map"><div class="pathline"></div>${nodes}</div>
+    <div class="footnote">Viruez Academy · Grupo Viruez 🦁 Envíos · Casa de Cambios · Sabores de mi Tierra</div>
+  `;
+}
+
+function showDurationPicker(){
+  const overlay = el(`
+    <div class="overlay">
+      <div class="resultcard" style="max-width:320px;">
+        <div style="font-size:36px;">🍅</div>
+        <h2>¿Cuánto vas a estudiar?</h2>
+        <p>Elige tu sesión enfocada</p>
+        <div class="durationrow">
+          <button class="durbtn" onclick="this.closest('.overlay').remove(); startPomodoro(15)">15 min</button>
+          <button class="durbtn" onclick="this.closest('.overlay').remove(); startPomodoro(20)">20 min</button>
+          <button class="durbtn" onclick="this.closest('.overlay').remove(); startPomodoro(25)">25 min</button>
+        </div>
+        <button class="resultbtn" style="width:100%;" onclick="this.closest('.overlay').remove()">Cancelar</button>
+      </div>
+    </div>`);
+  document.body.appendChild(overlay);
+}
+
+function showInfo(){
+  const overlay = el(`
+    <div class="overlay">
+      <div class="resultcard" style="max-width:380px; text-align:left;">
+        <h2 style="text-align:center;">🧠 El método</h2>
+        <p style="margin-top:10px;"><b>Recuperación activa:</b> en vez de solo leer, intentas recordar la palabra antes de ver la respuesta. Esto fija el aprendizaje mucho mejor que releer.</p>
+        <p><b>Repetición espaciada:</b> el Repaso Inteligente te muestra cada palabra justo antes de que la olvides, con intervalos que crecen (1, 2, 4, 7, 14... días).</p>
+        <p><b>Mezcla de temas (interleaving):</b> el Repaso Mezclado combina palabras de varios bloques, en vez de practicar siempre lo mismo seguido.</p>
+        <p style="font-size:12px; color:#8a93ab;">Estas son las técnicas de estudio respaldadas por la ciencia cognitiva y que enseñan los centros de aprendizaje de universidades como Harvard y Yale.</p>
+        <button class="resultbtn" style="width:100%;" onclick="this.closest('.overlay').remove()">Entendido</button>
+      </div>
+    </div>`);
+  document.body.appendChild(overlay);
+}
+
+/* ---- WORLD ---- */
+function renderWorld(app){
+  const w = findWorld(view.worldId);
+  let cards = '';
+  w.blocks.forEach((b, i)=>{
+    const prevDone = i===0 || blockStars(w.blocks[i-1].id) >= 1;
+    const p = blockProg(b.id);
+    cards += `
+    <div class="blockcard ${prevDone?'':'locked'}">
+      ${prevDone?'':'<div class="locklabel">🔒</div>'}
+      <div class="blockhead">
+        <div><h3>${b.title}</h3><div class="weeks">${b.weeks} · ${b.words.length} palabras</div></div>
+        <div class="blockstars">⭐ ${blockStars(b.id)}/3</div>
+      </div>
+      <div class="gamerow">
+        <button class="gamebtn" ${prevDone?'':'disabled'} onclick="startFlash('${w.id}','${b.id}')"><span class="ic">🗂️</span>Tarjetas</button>
+        <button class="gamebtn" ${prevDone?'':'disabled'} onclick="startMatch('${w.id}','${b.id}')"><span class="ic">🧩</span>Memoria ${p.match?('· ⭐'+p.match):''}</button>
+        <button class="gamebtn" ${prevDone?'':'disabled'} onclick="startQuiz('${w.id}','${b.id}')"><span class="ic">❓</span>Quiz ${p.quiz?('· ⭐'+p.quiz):''}</button>
+        <button class="gamebtn" ${prevDone?'':'disabled'} onclick="startWrite('${w.id}','${b.id}')"><span class="ic">✍️</span>Escribir ${p.write?('· ⭐'+p.write):''}</button>
+      </div>
+    </div>`;
+  });
+  app.innerHTML = `
+    ${topbarHtml(true, "go({screen:'home'})")}
+    <div class="worldbanner" style="--world-color:${w.color}; background:${w.color}">
+      <h2>${w.icon} ${w.name}</h2>
+      <p>${w.subtitle} · ${w.blocks.length} islas de vocabulario</p>
+      <button class="mixedbtn" onclick="startMixedQuiz('${w.id}')">🔀 Repaso Mezclado ${blockStars('__mixed__'+w.id)?('· ⭐'+blockStars('__mixed__'+w.id)):''}</button>
+    </div>
+    ${cards}
+  `;
+}
+
+/* ============== FLASHCARDS ============== */
+let flashState = null;
+function startFlash(worldId, blockId){
+  const w = findWorld(worldId), b = findBlock(w, blockId);
+  flashState = { worldId, blockId, words: b.words.slice(), i:0, flipped:false };
+  go({screen:'flash'});
+}
+function renderFlash(app){
+  const w = findWorld(flashState.worldId), b = findBlock(w, flashState.blockId);
+  const word = flashState.words[flashState.i];
+  const pct = Math.round((flashState.i)/flashState.words.length*100);
+  app.innerHTML = `
+    ${topbarHtml(true, `go({screen:'world', worldId:'${w.id}'})`)}
+    <div class="gameheader">
+      <h2>🗂️ Tarjetas · ${b.title}</h2>
+      <div class="bar"><div style="width:${pct}%"></div></div>
+    </div>
+    <div class="flashwrap">
+      <div class="flashcounter">Tarjeta ${flashState.i+1} de ${flashState.words.length}</div>
+      <div class="flashcard ${flashState.flipped?'flipped':''}" id="fc" onclick="flipFlash()">
+        <div class="flashinner">
+          <div class="flashface flashfront"><div class="en">${word[0]}</div>${speakBtn(word[0])}<div class="hint">Toca para ver la traducción 👆</div></div>
+          <div class="flashface flashback"><div class="es">${word[1]}</div><div class="ex">“${word[2]}”</div>${mnemoBlockHtml(wordKey(b.id,word), word[3])}</div>
+        </div>
+      </div>
+      <div class="flashbtns">
+        <button class="btn-learn" onclick="event.stopPropagation(); nextFlash('again')">🔁 Repasar más</button>
+        <button class="btn-know" onclick="event.stopPropagation(); nextFlash('good')">✅ ¡Ya lo sé!</button>
+      </div>
+    </div>
+  `;
+}
+function flipFlash(){ flashState.flipped = !flashState.flipped; render(); }
+function nextFlash(rating){
+  const w = findWorld(flashState.worldId), b = findBlock(w, flashState.blockId);
+  const word = flashState.words[flashState.i];
+  rateWord(wordKey(b.id, word), rating);
+  if(flashState.i < flashState.words.length-1){
+    flashState.i++; flashState.flipped=false; render();
+  } else {
+    showResult('¡Tarjetas completas!', '🗂️✅', 'Repasaste todo el vocabulario de este bloque. Estas palabras ya entraron a tu Repaso Inteligente.', `go({screen:'world', worldId:'${flashState.worldId}'})`);
+  }
+}
+
+/* ============== MEMORY MATCH ============== */
+let matchState = null;
+function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+function speak(text){
+  try{
+    if(!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = 0.88;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function speakBtn(text){
+  return `<button class="speakbtn" onclick="event.stopPropagation(); speak('${text.replace(/'/g,"\\'")}')" aria-label="Escuchar pronunciación">🔊</button>`;
+}
+function startMatch(worldId, blockId){
+  const w = findWorld(worldId), b = findBlock(w, blockId);
+  const pairs = shuffle(b.words).slice(0, Math.min(8, b.words.length));
+  let cards = [];
+  pairs.forEach((pair, idx)=>{
+    cards.push({key:idx, text:pair[0], type:'en'});
+    cards.push({key:idx, text:pair[1], type:'es'});
+  });
+  cards = shuffle(cards).map((c,i)=>({...c, id:i, up:false, matched:false}));
+  matchState = { worldId, blockId, cards, openIds:[], moves:0, pairsTotal:pairs.length, matchedCount:0, busy:false };
+  go({screen:'match'});
+}
+function renderMatch(app){
+  const w = findWorld(matchState.worldId), b = findBlock(w, matchState.blockId);
+  const cardsHtml = matchState.cards.map(c=>`
+    <button class="memcard ${c.up||c.matched?'faceup':''} ${c.matched?'matched':''}" onclick="flipMatch(${c.id})" ${c.matched?'disabled':''}>
+      ${c.up||c.matched ? c.text : '?'}
+    </button>`).join('');
+  app.innerHTML = `
+    ${topbarHtml(true, `go({screen:'world', worldId:'${w.id}'})`)}
+    <div class="gameheader">
+      <h2>🧩 Memoria · ${b.title}</h2>
+      <div class="memstats"><span>🔁 ${matchState.moves} movimientos</span><span>✅ ${matchState.matchedCount}/${matchState.pairsTotal} pares</span></div>
+    </div>
+    <div class="memgrid">${cardsHtml}</div>
+  `;
+}
+function flipMatch(id){
+  if(matchState.busy) return;
+  const c = matchState.cards.find(c=>c.id===id);
+  if(c.up || c.matched) return;
+  c.up = true;
+  matchState.openIds.push(id);
+  render();
+  if(matchState.openIds.length===2){
+    matchState.busy = true;
+    matchState.moves++;
+    const [id1,id2] = matchState.openIds;
+    const c1 = matchState.cards.find(c=>c.id===id1), c2 = matchState.cards.find(c=>c.id===id2);
+    setTimeout(()=>{
+      if(c1.key===c2.key && c1.type!==c2.type){
+        c1.matched=true; c2.matched=true; matchState.matchedCount++;
+      } else {
+        c1.up=false; c2.up=false;
+      }
+      matchState.openIds = [];
+      matchState.busy = false;
+      render();
+      if(matchState.matchedCount === matchState.pairsTotal){
+        const ideal = matchState.pairsTotal*2;
+        let stars = matchState.moves<=ideal+2 ? 3 : matchState.moves<=ideal+6 ? 2 : 1;
+        setBlockResult(matchState.blockId, 'match', stars);
+        setTimeout(()=>showResult('¡Pares completados!', '🧩✅', `Lo lograste en ${matchState.moves} movimientos.`, `go({screen:'world', worldId:'${matchState.worldId}'})`, stars), 300);
+      }
+    }, 700);
+  }
+}
+
+/* ============== QUIZ ============== */
+let quizState = null;
+function startQuiz(worldId, blockId){
+  const w = findWorld(worldId), b = findBlock(w, blockId);
+  const pool = shuffle(b.words);
+  const qCount = Math.min(8, pool.length);
+  const questions = pool.slice(0, qCount).map(word=>{
+    let distractors = shuffle(b.words.filter(x=>x[0]!==word[0])).slice(0,3).map(x=>x[1]);
+    const options = shuffle([word[1], ...distractors]);
+    return { word, options, answered:false, picked:null };
+  });
+  quizState = { worldId, blockId, questions, i:0, correct:0, title:b.title, mixed:false };
+  go({screen:'quiz'});
+}
+function startMixedQuiz(worldId){
+  const w = findWorld(worldId);
+  const blocksUnlocked = w.blocks.filter((b,i)=> i===0 || blockStars(w.blocks[i-1].id)>=1);
+  let pool = [];
+  blocksUnlocked.forEach(b=> b.words.forEach(word=> pool.push(word)));
+  pool = shuffle(pool);
+  const qCount = Math.min(12, pool.length);
+  const questions = pool.slice(0, qCount).map(word=>{
+    let candidates = pool.filter(x=>x[0]!==word[0] && x[1]!==word[1]);
+    let distractors = shuffle(candidates).slice(0,3).map(x=>x[1]);
+    const options = shuffle([word[1], ...distractors]);
+    return { word, options, answered:false, picked:null };
+  });
+  quizState = { worldId, blockId:'__mixed__'+worldId, questions, i:0, correct:0, title:'Repaso Mezclado', mixed:true };
+  go({screen:'quiz'});
+}
+function renderQuiz(app){
+  const w = findWorld(quizState.worldId);
+  const q = quizState.questions[quizState.i];
+  const pct = Math.round(quizState.i/quizState.questions.length*100);
+  const opts = q.options.map(o=>{
+    let cls='';
+    if(q.answered){
+      if(o===q.word[1]) cls='correct';
+      else if(o===q.picked) cls='wrong';
+    }
+    return `<button class="optbtn ${cls}" ${q.answered?'disabled':''} onclick="answerQuiz('${o.replace(/'/g,"\\'")}')">${o}</button>`;
+  }).join('');
+  app.innerHTML = `
+    ${topbarHtml(true, `go({screen:'world', worldId:'${w.id}'})`)}
+    <div class="gameheader">
+      <h2>❓ ${quizState.mixed?'🔀 ':''}Quiz · ${quizState.title}</h2>
+      <div class="bar"><div style="width:${pct}%"></div></div>
+    </div>
+    <div class="quizcard">
+      <div class="q-sub">Pregunta ${quizState.i+1} de ${quizState.questions.length} · ¿Cómo se dice...?</div>
+      <div class="q-en">${q.word[0]}</div>${speakBtn(q.word[0])}
+      <div class="options">${opts}</div>
+    </div>
+  `;
+}
+function answerQuiz(opt){
+  const q = quizState.questions[quizState.i];
+  if(q.answered) return;
+  q.answered = true; q.picked = opt;
+  if(opt === q.word[1]) quizState.correct++;
+  render();
+  setTimeout(()=>{
+    if(quizState.i < quizState.questions.length-1){
+      quizState.i++; render();
+    } else {
+      const pct = quizState.correct/quizState.questions.length*100;
+      const stars = pct>=90?3:pct>=70?2:pct>=50?1:0;
+      setBlockResult(quizState.blockId, 'quiz', stars);
+      showResult('¡Quiz terminado!', stars>=2?'🏆':'📚', `Respondiste bien ${quizState.correct} de ${quizState.questions.length}.`, `go({screen:'world', worldId:'${quizState.worldId}'})`, stars);
+    }
+  }, 900);
+}
+
+/* ============== REPASO INTELIGENTE (Repetición Espaciada) ============== */
+let reviewState = null;
+function startReview(){
+  const session = dueWords().slice(0, 15);
+  if(session.length === 0) return;
+  reviewState = { session, i:0, flipped:false };
+  go({screen:'review'});
+}
+function renderReview(app){
+  const item = reviewState.session[reviewState.i];
+  const pct = Math.round(reviewState.i/reviewState.session.length*100);
+  app.innerHTML = `
+    ${topbarHtml(true, "go({screen:'home'})")}
+    <div class="gameheader">
+      <h2>📅 Repaso Inteligente</h2>
+      <div class="bar"><div style="width:${pct}%"></div></div>
+    </div>
+    <div class="flashwrap">
+      <div class="flashcounter">Palabra ${reviewState.i+1} de ${reviewState.session.length} · ${item.block.title}</div>
+      <div class="flashcard ${reviewState.flipped?'flipped':''}" onclick="flipReview()">
+        <div class="flashinner">
+          <div class="flashface flashfront"><div class="en">${item.word[0]}</div>${speakBtn(item.word[0])}<div class="hint">¿Te acuerdas? Toca para revisar 👆</div></div>
+          <div class="flashface flashback"><div class="es">${item.word[1]}</div><div class="ex">“${item.word[2]}”</div>${mnemoBlockHtml(item.key, item.word[3])}</div>
+        </div>
+      </div>
+      ${reviewState.flipped ? `
+      <div class="ratebtns">
+        <button class="ratebtn rate-again" onclick="event.stopPropagation(); rateReview('again')">😵 Otra vez</button>
+        <button class="ratebtn rate-hard" onclick="event.stopPropagation(); rateReview('hard')">😬 Difícil</button>
+        <button class="ratebtn rate-good" onclick="event.stopPropagation(); rateReview('good')">🙂 Bien</button>
+        <button class="ratebtn rate-easy" onclick="event.stopPropagation(); rateReview('easy')">😄 Fácil</button>
+      </div>` : `<p class="hint" style="font-weight:700; color:#8a93ab; font-size:12px;">Piensa la traducción antes de voltear la tarjeta</p>`}
+    </div>
+  `;
+}
+function flipReview(){ reviewState.flipped = !reviewState.flipped; render(); }
+function rateReview(rating){
+  const item = reviewState.session[reviewState.i];
+  rateWord(item.key, rating);
+  if(reviewState.i < reviewState.session.length-1){
+    reviewState.i++; reviewState.flipped = false; render();
+  } else {
+    touchStreak();
+    showResult('¡Repaso del día completo!', '🔥', `Racha actual: ${meta.streak} día(s) seguidos estudiando.`, "go({screen:'home'})");
+  }
+}
+
+/* ============== POMODORO ============== */
+let pomoState = null;
+let pomoTimerId = null;
+function formatTime(sec){
+  const m = Math.floor(sec/60), s = sec%60;
+  return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+function allWordsPool(){
+  let pool = [];
+  unlockedBlocks().forEach(({world,block})=>{
+    block.words.forEach(word=> pool.push({world, block, word}));
+  });
+  return pool.length ? pool : (WORLDS[0].blocks[0].words.map(word=>({world:WORLDS[0], block:WORLDS[0].blocks[0], word})));
+}
+function startPomodoro(minutes){
+  const due = dueWords();
+  const pool = due.length ? due : shuffle(allWordsPool());
+  pomoState = { totalSeconds: minutes*60, remaining: minutes*60, pool: shuffle(pool), i:0, flipped:false, reviewedCount:0 };
+  go({screen:'pomodoro'});
+  clearInterval(pomoTimerId);
+  pomoTimerId = setInterval(tickPomodoro, 1000);
+}
+function tickPomodoro(){
+  if(!pomoState) { clearInterval(pomoTimerId); return; }
+  pomoState.remaining--;
+  const t = document.getElementById('pomotimer');
+  if(t) t.textContent = formatTime(Math.max(0,pomoState.remaining));
+  if(pomoState.remaining <= 0){
+    clearInterval(pomoTimerId);
+    finishPomodoro();
+  }
+}
+function stopPomodoroAndGoHome(){
+  clearInterval(pomoTimerId);
+  pomoState = null;
+  go({screen:'home'});
+}
+function renderPomodoro(app){
+  const item = pomoState.pool[pomoState.i % pomoState.pool.length];
+  const word = item.word;
+  app.innerHTML = `
+    ${topbarHtml(true, "stopPomodoroAndGoHome()")}
+    <div class="gameheader">
+      <div class="pomotimerwrap">
+        <div id="pomotimer">${formatTime(pomoState.remaining)}</div>
+        <div class="pomolabel">🍅 Sesión enfocada · ${pomoState.reviewedCount} palabra(s) repasadas</div>
+      </div>
+    </div>
+    <div class="flashwrap">
+      <div class="flashcounter">${item.block.title}</div>
+      <div class="flashcard ${pomoState.flipped?'flipped':''}" onclick="flipPomo()">
+        <div class="flashinner">
+          <div class="flashface flashfront"><div class="en">${word[0]}</div>${speakBtn(word[0])}<div class="hint">Toca para ver la traducción 👆</div></div>
+          <div class="flashface flashback"><div class="es">${word[1]}</div><div class="ex">“${word[2]}”</div>${mnemoBlockHtml(wordKey(item.block.id,word), word[3])}</div>
+        </div>
+      </div>
+      <div class="flashbtns">
+        <button class="btn-learn" onclick="event.stopPropagation(); nextPomo('again')">🔁 Repasar más</button>
+        <button class="btn-know" onclick="event.stopPropagation(); nextPomo('good')">✅ ¡Ya lo sé!</button>
+      </div>
+    </div>
+  `;
+}
+function flipPomo(){ pomoState.flipped = !pomoState.flipped; render(); }
+function nextPomo(rating){
+  const item = pomoState.pool[pomoState.i % pomoState.pool.length];
+  rateWord(wordKey(item.block.id, item.word), rating);
+  pomoState.reviewedCount++;
+  pomoState.i++;
+  if(pomoState.i >= pomoState.pool.length){ pomoState.pool = shuffle(pomoState.pool); pomoState.i = 0; }
+  pomoState.flipped = false;
+  render();
+}
+function finishPomodoro(){
+  const count = pomoState ? pomoState.reviewedCount : 0;
+  touchStreak();
+  pomoState = null;
+  const overlay = el(`
+    <div class="overlay">
+      <div class="resultcard">
+        <div style="font-size:40px">🍅✅</div>
+        <h2>¡Sesión completa!</h2>
+        <p>Repasaste ${count} palabra(s) sin distracciones. ¡Excelente enfoque!</p>
+        <button class="resultbtn" style="width:100%; margin-bottom:8px;" id="breakYes">☕ Tomar descanso de 5 min</button>
+        <button class="resultbtn" style="width:100%; background:#fff; color:var(--ink); border:2px solid var(--ink);" id="breakNo">🏠 Volver al inicio</button>
+      </div>
+    </div>`);
+  overlay.querySelector('#breakYes').onclick = ()=>{ overlay.remove(); startBreak(); };
+  overlay.querySelector('#breakNo').onclick = ()=>{ overlay.remove(); go({screen:'home'}); };
+  document.body.appendChild(overlay);
+}
+function startBreak(){
+  pomoState = { remaining: 5*60 };
+  go({screen:'break'});
+  clearInterval(pomoTimerId);
+  pomoTimerId = setInterval(tickBreak, 1000);
+}
+function tickBreak(){
+  if(!pomoState){ clearInterval(pomoTimerId); return; }
+  pomoState.remaining--;
+  const t = document.getElementById('breaktimer');
+  if(t) t.textContent = formatTime(Math.max(0,pomoState.remaining));
+  if(pomoState.remaining <= 0){ clearInterval(pomoTimerId); pomoState=null; go({screen:'home'}); }
+}
+function skipBreak(){ clearInterval(pomoTimerId); pomoState=null; go({screen:'home'}); }
+function renderBreak(app){
+  app.innerHTML = `
+    ${topbarHtml(true, "skipBreak()")}
+    <div class="breakwrap">
+      <div class="bigicon">☕🦁</div>
+      <h2>¡Buen trabajo! Hora de un descanso</h2>
+      <div id="breaktimer">${formatTime(pomoState.remaining)}</div>
+      <p style="font-weight:700; color:#6b7690;">Estira las piernas, toma agua o mira por la ventana un ratito.</p>
+      <button class="resultbtn" onclick="skipBreak()">Saltar descanso</button>
+    </div>
+  `;
+}
+
+/* ============== ENSÉÑALE A LEO ============== */
+let teachState = null;
+function startTeach(){
+  const pool = allWordsPool();
+  const item = pool[Math.floor(Math.random()*pool.length)];
+  teachState = { item, sentence:'', loading:false, feedback:null, error:null };
+  go({screen:'teach'});
+}
+function renderTeach(app){
+  const item = teachState.item;
+  const word = item.word;
+  app.innerHTML = `
+    ${topbarHtml(true, "go({screen:'home'})")}
+    <div class="gameheader"><h2>🦁 Enséñale a Leo</h2></div>
+    <div class="teachcard">
+      <div class="leoicon">🦁</div>
+      <p class="teachword">Tu palabra es: <b>${word[0]}</b> <span style="color:#8a93ab;">(${word[1]})</span></p>
+      <p class="teachhint">Escribe tu propia oración en inglés usando esta palabra. ¡Enséñasela a Leo!</p>
+      <textarea id="teach-input" rows="3" placeholder="Ej: I like to ${word[0]}..." ${teachState.loading?'disabled':''}>${teachState.sentence}</textarea>
+      <button class="pomobtn" style="width:100%; margin-top:10px; background:var(--ink);" ${teachState.loading?'disabled':''} onclick="submitTeach()">${teachState.loading?'🦁 Leo está pensando...':'Enséñale a Leo 🦁'}</button>
+      ${teachState.feedback ? `<div class="leobubble">🦁 ${teachState.feedback}</div>` : ''}
+      ${teachState.error ? `<div class="leobubble leobubble-err">⚠️ ${teachState.error}</div>` : ''}
+      ${(teachState.feedback||teachState.error) ? `<button class="resultbtn" style="width:100%; margin-top:10px;" onclick="startTeach()">🔄 Otra palabra</button>` : ''}
+    </div>
+  `;
+}
+async function submitTeach(){
+  const input = document.getElementById('teach-input');
+  const sentence = input ? input.value.trim() : '';
+  if(!sentence) return;
+  teachState.sentence = sentence;
+  teachState.loading = true;
+  teachState.feedback = null;
+  teachState.error = null;
+  render();
+  try{
+    const word = teachState.item.word;
+    const response = await fetch("/api/leo", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ word: word[0], translation: word[1], sentence })
+    });
+    const data = await response.json();
+    if(data.error) throw new Error(data.error);
+    teachState.feedback = data.text || '¡Leo se quedó pensando! Intenta de nuevo.';
+  }catch(e){
+    teachState.error = 'Leo no pudo responder ahora mismo. Revisa tu conexión e intenta de nuevo.';
+  }
+  teachState.loading = false;
+  render();
+}
+
+/* ============== MODO ESCRIBIR (recuperación libre) ============== */
+let writeState = null;
+function normalizeAnswer(s){
+  return s.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,'');
+}
+function startWrite(worldId, blockId){
+  const w = findWorld(worldId), b = findBlock(w, blockId);
+  const words = shuffle(b.words).slice(0, Math.min(8, b.words.length));
+  writeState = { worldId, blockId, words, i:0, correctCount:0, checked:false, wasCorrect:false };
+  go({screen:'write'});
+}
+function renderWrite(app){
+  const w = findWorld(writeState.worldId), b = findBlock(w, writeState.blockId);
+  const word = writeState.words[writeState.i];
+  const pct = Math.round(writeState.i/writeState.words.length*100);
+  const inputCls = writeState.checked ? (writeState.wasCorrect ? 'correct' : 'wrong') : '';
+  app.innerHTML = `
+    ${topbarHtml(true, `go({screen:'world', worldId:'${w.id}'})`)}
+    <div class="gameheader">
+      <h2>✍️ Escribir · ${b.title}</h2>
+      <div class="bar"><div style="width:${pct}%"></div></div>
+    </div>
+    <div class="writecard">
+      <div class="w-sub" style="font-size:12px; color:#8a93ab; font-weight:700;">Palabra ${writeState.i+1} de ${writeState.words.length} · ¿Cómo se escribe en inglés?</div>
+      <div class="w-es">${word[1]}</div>
+      <div class="w-ex">“${word[2].replace(new RegExp(word[0],'i'), '_____')}”</div>
+      <input type="text" id="write-input" class="${inputCls}" autocomplete="off" autocapitalize="off"
+        placeholder="Escribe la palabra en inglés..." ${writeState.checked?'disabled':''}
+        onkeydown="if(event.key==='Enter') checkWrite();">
+      ${writeState.checked ? `<div class="writefeedback ${writeState.wasCorrect?'ok':'bad'}">${writeState.wasCorrect?'✅ ¡Correcto!':'❌ Era: '+word[0]}</div>` : ''}
+      <div style="margin-top:14px; display:flex; gap:10px;">
+        ${writeState.checked
+          ? `<button class="resultbtn" style="flex:1;" onclick="nextWrite()">Siguiente →</button>`
+          : `<button class="resultbtn" style="flex:1;" onclick="checkWrite()">Comprobar</button>`}
+        ${speakBtn(word[0])}
+      </div>
+    </div>
+  `;
+  const inp = document.getElementById('write-input');
+  if(inp && !writeState.checked) inp.focus();
+}
+function checkWrite(){
+  const word = writeState.words[writeState.i];
+  const input = document.getElementById('write-input');
+  const val = input ? input.value : '';
+  const ok = normalizeAnswer(val) === normalizeAnswer(word[0]);
+  writeState.checked = true;
+  writeState.wasCorrect = ok;
+  if(ok) writeState.correctCount++;
+  render();
+}
+function nextWrite(){
+  if(writeState.i < writeState.words.length-1){
+    writeState.i++; writeState.checked=false; writeState.wasCorrect=false; render();
+  } else {
+    const pct = writeState.correctCount/writeState.words.length*100;
+    const stars = pct>=90?3:pct>=70?2:pct>=50?1:0;
+    setBlockResult(writeState.blockId, 'write', stars);
+    showResult('¡Escritura completa!', stars>=2?'✍️🏆':'✍️📚', `Escribiste bien ${writeState.correctCount} de ${writeState.words.length}.`, `go({screen:'world', worldId:'${writeState.worldId}'})`, stars);
+  }
+}
+
+/* ============== RESULT MODAL ============== */
+function showResult(title, icon, msg, backCall, stars){
+  const starsHtml = stars!==undefined ? `<div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>` : '';
+  const overlay = el(`
+    <div class="overlay">
+      <div class="resultcard">
+        <div style="font-size:40px">${icon}</div>
+        <h2>${title}</h2>
+        ${starsHtml}
+        <p>${msg}</p>
+        <button class="resultbtn">Continuar</button>
+      </div>
+    </div>`);
+  overlay.querySelector('.resultbtn').onclick = ()=>{ overlay.remove(); eval(backCall); };
+  document.body.appendChild(overlay);
+}
+
+/* ============== INIT ============== */
+(async function init(){
+  await Promise.all([loadProgress(), loadSrs(), loadMeta(), loadMnemo()]);
+  render();
+})();
+</script>
+</body>
+</html>
